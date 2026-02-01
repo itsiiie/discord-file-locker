@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discord File Locker</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #e5e7eb;
+        padding: 20px;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      header {
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid rgba(96, 165, 250, 0.2);
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 15px;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .subtitle {
+        color: #94a3b8;
+        font-size: 0.95rem;
+        margin-top: 8px;
+      }
+
+      .filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-top: 20px;
+      }
+
+      .filters strong {
+        color: #cbd5e1;
+        font-weight: 600;
+        margin-right: 8px;
+      }
+
+      .filters a {
+        color: #e5e7eb;
+        text-decoration: none;
+        padding: 10px 20px;
+        background: rgba(30, 41, 59, 0.6);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+        font-weight: 500;
+        border: 1px solid rgba(96, 165, 250, 0.2);
+        backdrop-filter: blur(10px);
+      }
+
+      .filters a:hover {
+        background: rgba(96, 165, 250, 0.15);
+        border-color: rgba(96, 165, 250, 0.5);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.2);
+      }
+
+      .filters a.active {
+        background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+        border-color: transparent;
+        box-shadow: 0 4px 12px rgba(96, 165, 250, 0.3);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+      }
+
+      .card {
+        background: rgba(2, 6, 23, 0.6);
+        padding: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(96, 165, 250, 0.1);
+        backdrop-filter: blur(10px);
+        position: relative;
+      }
+
+      .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4),
+          0 0 20px rgba(96, 165, 250, 0.15);
+        border-color: rgba(96, 165, 250, 0.3);
+      }
+
+      .card-image {
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+        background: rgba(15, 23, 42, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      .card-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+
+      .card:hover .card-image img {
+        transform: scale(1.05);
+      }
+
+      .download-icon {
+        font-size: 3rem;
+        color: #60a5fa;
+        opacity: 0.6;
+      }
+
+      .card-content {
+        padding: 15px;
+      }
+
+      .filename {
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 8px;
+        word-break: break-all;
+        color: #f1f5f9;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .card-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(96, 165, 250, 0.1);
+      }
+
+      .file-type {
+        display: inline-block;
+        padding: 4px 10px;
+        background: rgba(96, 165, 250, 0.15);
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #60a5fa;
+        text-transform: uppercase;
+      }
+
+      .download-link {
+        color: #60a5fa;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        padding: 8px 12px;
+        background: rgba(96, 165, 250, 0.1);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        margin: 10px 15px;
+      }
+
+      .download-link:hover {
+        background: rgba(96, 165, 250, 0.2);
+        transform: translateX(3px);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #64748b;
+        font-size: 1.1rem;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2rem;
+        }
+
+        .grid {
+          grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+          gap: 15px;
+        }
+
+        .card-image {
+          height: 150px;
+        }
+      }
+
+      /* Smooth loading animation */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .card {
+        animation: fadeIn 0.5s ease forwards;
+      }
+
+      .card:nth-child(1) {
+        animation-delay: 0.05s;
+      }
+      .card:nth-child(2) {
+        animation-delay: 0.1s;
+      }
+      .card:nth-child(3) {
+        animation-delay: 0.15s;
+      }
+      .card:nth-child(4) {
+        animation-delay: 0.2s;
+      }
+      .card:nth-child(5) {
+        animation-delay: 0.25s;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>
+          <span>📁</span>
+          Discord File Locker
+        </h1>
+        <p class="subtitle">Secure cloud storage powered by Discord CDN</p>
+
+        <div class="filters">
+          <strong>Filter:</strong>
+          <a href="/" class="active">All Files</a>
+          <a href="/?channel=images">🖼️ Images</a>
+          <a href="/?channel=documents">📄 Documents</a>
+          <a href="/?channel=archives">📦 Archives</a>
+          <a href="/?channel=others">📎 Others</a>
+        </div>
+      </header>
+
+      <div class="grid">
+        {% for f in files %}
+        <div class="card">
+          {% if f.channel == "images" %}
+          <div class="card-image">
+            <a href="{{ f.discord_url }}" target="_blank">
+              <img
+                src="{{ f.discord_url }}"
+                alt="{{ f.filename }}"
+                loading="lazy"
+              />
+            </a>
+          </div>
+          {% else %}
+          <div class="card-image">
+            <span class="download-icon">📥</span>
+          </div>
+          <a href="{{ f.discord_url }}" target="_blank" class="download-link">
+            <span>⬇</span> Download File
+          </a>
+          {% endif %}
+
+          <div class="card-content">
+            <div class="filename" title="{{ f.filename }}">
+              {{ f.filename }}
+            </div>
+            <div class="card-meta">
+              <span class="file-type">{{ f.channel }}</span>
+              <small>{{ f.uploaded_at[:19] }}</small>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if not files %}
+      <div class="empty-state">
+        <p>📭 No files found</p>
+      </div>
+      {% endif %}
+    </div>
+  </body>
+</html>
